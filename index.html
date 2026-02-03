@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Valentine</title>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+<style>
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(#ffeef6, #ffd6e7);
+  font-family: system-ui, sans-serif;
+}
+
+.story {
+  width: 390px;
+  aspect-ratio: 9 / 16;
+  background: #fff;
+  border-radius: 22px;
+  padding: 18px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,.2);
+}
+
+h1 { margin: 10px 0; }
+h2 { margin: 8px 0; }
+
+.buttons {
+  position: relative;
+  height: 120px;
+}
+
+button {
+  padding: 14px 22px;
+  font-size: 16px;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+#yes { left: 20%; background: #ff3b7a; color: #fff; }
+#no { left: 60%; background: #eee; }
+
+.result { display: none; }
+
+.media-box {
+  width: 260px;
+  height: 360px;
+  margin: 12px auto;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #ffeef6;
+  box-shadow: 0 10px 30px rgba(0,0,0,.2);
+}
+
+#posterImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+}
+
+.save {
+  margin-top: 10px;
+  background: #111;
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 999px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="story" id="capture">
+  <h1>Krupa, will you be my Valentine? 💖</h1>
+
+  <div class="buttons" id="buttons">
+    <button id="yes">Yes</button>
+    <button id="no">No</button>
+  </div>
+
+  <div class="result" id="result">
+    <h2>YAYYYYY 🥰</h2>
+    <p>You just made my Valentine perfect 💕</p>
+
+    <div class="media-box">
+      <img id="posterImg" alt="happy cat">
+      <video id="video" muted loop playsinline preload="auto">
+        <source src="cat.mp4" type="video/mp4">
+      </video>
+    </div>
+
+    <button class="save" id="save">📸 Save this moment</button>
+  </div>
+</div>
+
+<script>
+const yes = document.getElementById("yes");
+const no = document.getElementById("no");
+const result = document.getElementById("result");
+const buttons = document.getElementById("buttons");
+const video = document.getElementById("video");
+const poster = document.getElementById("posterImg");
+const save = document.getElementById("save");
+
+video.addEventListener("loadeddata", () => {
+  const c = document.createElement("canvas");
+  c.width = video.videoWidth;
+  c.height = video.videoHeight;
+  c.getContext("2d").drawImage(video, 0, 0);
+  poster.src = c.toDataURL("image/jpeg", 0.9);
+});
+
+buttons.onmousemove = () => {
+  no.style.left = Math.random() * 60 + "%";
+};
+
+yes.onclick = async () => {
+  buttons.style.display = "none";
+  result.style.display = "block";
+
+  video.load();
+  await new Promise(r => setTimeout(r, 200));
+
+  poster.style.display = "none";
+  video.style.display = "block";
+
+  try { await video.play(); } catch {}
+
+  confetti({ particleCount: 300, spread: 140 });
+};
+
+save.onclick = async () => {
+  video.pause();
+  const canvas = await html2canvas(document.getElementById("capture"));
+  const a = document.createElement("a");
+  a.href = canvas.toDataURL();
+  a.download = "valentine.png";
+  a.click();
+  video.play();
+};
+</script>
+
+</body>
+</html>
